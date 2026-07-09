@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <nav th:fragment="nav" style="background: #f1f5f9; padding: 0.6rem 1rem; border-radius: 6px; margin-bottom: 1.5rem;">
+    <a th:href="@{/}" style="margin-right: 1rem; text-decoration: none; color: #2563eb;">Home</a>
+    <a th:href="@{/animals}" style="margin-right: 1rem; text-decoration: none; color: #2563eb;">All animals</a>
+    <a th:if="${isAdmin}" th:href="@{/animals/new}" style="margin-right: 1rem; text-decoration: none; color: #2563eb;">Add animal</a>
+    <a th:href="@{/swagger-ui.html}" style="margin-right: 1rem; text-decoration: none; color: #2563eb;">Swagger UI</a>
+    <a th:if="${!isAdmin and !isUser}" th:href="@{/login}" style="margin-right: 1rem; text-decoration: none; color: #2563eb;">Login</a>
+    <form th:if="${isAdmin or isUser}" th:action="@{/logout}" method="post" style="display: inline; margin: 0;">
+      <button type="submit" style="border: none; background: transparent; color: #2563eb; cursor: pointer; padding: 0; font: inherit;">Logout</button>
+    </form>
+  </nav>
+</body>
+</html>
+

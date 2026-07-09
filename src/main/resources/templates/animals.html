@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shelter Animals</title>
+  <style>
+    body { font-family: sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
+    nav a:hover { text-decoration: underline; }
+    h1 { border-bottom: 2px solid #333; padding-bottom: 0.4rem; }
+    h2 { margin-top: 2rem; }
+    .flash { background: #d1fae5; border: 1px solid #6ee7b7; padding: 0.6rem 1rem; border-radius: 4px; margin-bottom: 1rem; }
+    .filters { margin-bottom: 1rem; }
+    .filters a { margin-right: 0.8rem; text-decoration: none; color: #2563eb; }
+    .filters a:hover { text-decoration: underline; }
+    .filters a.active { font-weight: bold; text-decoration: underline; }
+    ul { list-style: none; padding: 0; }
+    li { border: 1px solid #ddd; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; display: flex; gap: 1rem; align-items: flex-start; }
+    li img { border-radius: 4px; }
+    .info { flex: 1; }
+    .badge-available { color: green; font-weight: bold; }
+    .badge-adopted { color: #999; font-weight: bold; }
+    form.add-form { display: grid; gap: 0.5rem; max-width: 480px; margin-top: 1rem; }
+    label { font-weight: bold; }
+    input, select, textarea { padding: 0.4rem; border: 1px solid #ccc; border-radius: 4px; width: 100%; box-sizing: border-box; }
+    button { padding: 0.6rem 1.2rem; background: #2563eb; color: white; border: none; border-radius: 4px; cursor: pointer; width: fit-content; }
+    button:hover { background: #1d4ed8; }
+    .adopt-form { display: inline-block; margin-top: 0.5rem; }
+    .field-error { color: #b91c1c; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div th:replace="~{fragments/nav :: nav}"></div>
+
+  <main>
+    <h1>Shelter Animals</h1>
+
+    <p th:if="${message}" th:text="${message}" class="flash" role="status"></p>
+
+    <div class="filters">
+      <span>Filter: </span>
+      <a th:href="@{/animals}" th:classappend="${selectedType == null} ? 'active'">All</a>
+      <a th:href="@{/animals(type='CAT')}" th:classappend="${selectedType != null and selectedType.name() == 'CAT'} ? 'active'">Cats</a>
+      <a th:href="@{/animals(type='DOG')}" th:classappend="${selectedType != null and selectedType.name() == 'DOG'} ? 'active'">Dogs</a>
+      <a th:href="@{/animals(type='OTHER')}" th:classappend="${selectedType != null and selectedType.name() == 'OTHER'} ? 'active'">Other</a>
+    </div>
+
+    <section aria-label="Animal list">
+      <ul>
+        <li th:each="animal : ${animals}">
+          <img th:src="${animal.imageUrl}" th:alt="'Photo of ' + ${animal.name}" width="300" height="200" style="object-fit: cover;" src="" alt="Animal photo">
+          <div class="info">
+            <strong><a th:href="@{/animals/{id}(id=${animal.id})}" th:text="${animal.name}">Name</a></strong>
+            <span th:text="' — ' + ${animal.type} + ' | ' + (${animal.breed} ?: 'Unknown') + ' | Age: ' + (${animal.age} ?: '?')"> — CAT | Breed | Age: 0</span>
+            <div>
+              <span th:classappend="${animal.status.name() == 'ADOPTED'} ? 'badge-adopted' : 'badge-available'" th:text="${animal.status}">STATUS</span>
+              <span th:if="${isAdmin and animal.status.name() == 'ADOPTED' and animal.adoptionNote != null}" th:text="'(' + ${animal.adoptionNote} + ')'"></span>
+            </div>
+            <p th:text="${animal.description}">Description</p>
+            <form th:if="${isUser and animal.status.name() == 'AVAILABLE'}"
+                  th:action="@{/animals/{id}/adopt(id=${animal.id})}"
+                  method="post"
+                  class="adopt-form">
+              <button type="submit">Adopt</button>
+            </form>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section aria-label="Add new animal" th:if="${isAdmin}">
+      <h2>Add a new animal</h2>
+      <form th:action="@{/animals}" th:object="${form}" method="post" class="add-form">
+
+        <label for="name">Name</label>
+        <input id="name" th:field="*{name}" type="text" required placeholder="e.g. Milo">
+        <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Name error</p>
+
+        <label for="type">Type</label>
+        <select id="type" th:field="*{type}">
+          <option value="">- choose -</option>
+          <option th:each="t : ${types}" th:value="${t}" th:text="${t}">TYPE</option>
+        </select>
+        <p class="field-error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}">Type error</p>
+
+        <label for="breed">Breed</label>
+        <input id="breed" th:field="*{breed}" type="text" placeholder="e.g. Siamese">
+
+        <label for="age">Age (years)</label>
+        <input id="age" th:field="*{age}" type="number" min="0" placeholder="e.g. 3">
+        <p class="field-error" th:if="${#fields.hasErrors('age')}" th:errors="*{age}">Age error</p>
+
+        <label for="description">Description</label>
+        <textarea id="description" th:field="*{description}" rows="3" placeholder="A short description of the animal's personality"></textarea>
+
+        <label for="imageUrl">Image filename</label>
+        <input id="imageUrl" th:field="*{imageUrl}" type="text" placeholder="luna.jpg">
+
+        <button type="submit">Add animal</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

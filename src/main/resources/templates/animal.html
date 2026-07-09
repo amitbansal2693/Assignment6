@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="'Shelter - ' + ${animal.name}">Shelter - Animal</title>
+  <style>
+    body { font-family: sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+    nav a:hover { text-decoration: underline; }
+    h1 { border-bottom: 2px solid #333; padding-bottom: 0.4rem; }
+    .detail { display: flex; gap: 1.5rem; align-items: flex-start; margin-top: 1.5rem; }
+    .detail img { border-radius: 6px; }
+    .fields dt { font-weight: bold; margin-top: 0.8rem; }
+    .fields dd { margin-left: 0; }
+    .badge-available { color: green; font-weight: bold; }
+    .badge-adopted { color: #999; font-weight: bold; }
+    .back-link { display: inline-block; margin-top: 1.5rem; color: #2563eb; }
+    .adopt-form { margin-top: 1rem; }
+    button { padding: 0.6rem 1.2rem; background: #2563eb; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+
+  <div th:replace="~{fragments/nav :: nav}"></div>
+
+  <main>
+    <h1 th:text="${animal.name}">Animal Name</h1>
+
+    <div class="detail">
+      <img th:src="${animal.imageUrl}" th:alt="'Photo of ' + ${animal.name}" width="300" height="200" style="object-fit: cover;">
+      <dl class="fields">
+        <dt>Type</dt>
+        <dd th:text="${animal.type}">CAT</dd>
+        <dt>Breed</dt>
+        <dd th:text="${animal.breed ?: 'Unknown'}">Breed</dd>
+        <dt>Age</dt>
+        <dd th:text="${animal.age != null} ? ${animal.age} + ' years' : 'Unknown'">3 years</dd>
+        <dt>Status</dt>
+        <dd>
+          <span th:classappend="${animal.status.name() == 'ADOPTED'} ? 'badge-adopted' : 'badge-available'" th:text="${animal.status}">STATUS</span>
+          <span th:if="${isAdmin and animal.status.name() == 'ADOPTED' and animal.adoptionNote != null}" th:text="'(' + ${animal.adoptionNote} + ')'"></span>
+        </dd>
+        <dt>Description</dt>
+        <dd th:text="${animal.description ?: 'No description available'}">Description</dd>
+      </dl>
+    </div>
+
+    <form th:if="${isUser and animal.status.name() == 'AVAILABLE'}"
+          th:action="@{/animals/{id}/adopt(id=${animal.id})}"
+          method="post"
+          class="adopt-form">
+      <button type="submit">Adopt this animal</button>
+    </form>
+
+    <a th:href="@{/animals}" class="back-link">← Back to list</a>
+  </main>
+
+</body>
+</html>
+
